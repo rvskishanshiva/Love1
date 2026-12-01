@@ -819,10 +819,47 @@
         padding: 16px;
       }
     }
+
+    /* ================= FLOATING MUSIC TOGGLE ================= */
+.music-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #b81d48;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(180, 40, 80, 0.18);
+  transition: transform 0.2s ease, background 0.2s ease;
+  touch-action: manipulation;
+}
+.music-toggle:active {
+  transform: scale(0.92);
+}
+.music-toggle.playing {
+  background: linear-gradient(135deg, #f45c84, #d62857);
+  color: #fff;
+  animation: pulseMusic 2.4s infinite ease-in-out;
+}
+@keyframes pulseMusic {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 62, 108, 0.45); }
+  50% { box-shadow: 0 0 0 10px rgba(232, 62, 108, 0); }
+}
   </style>
 </head>
 <body>
-
+  <!-- Floating Background Music Toggle -->
+  <button class="music-toggle" id="music-toggle" aria-label="Toggle background music" title="Toggle music">🔇</button>
   <!-- ================= STAGE 1: CUPID BOW & ARROW ================= -->
   <section id="screen-1" class="screen active">
     <div class="s1-top-text" id="s1-top">someone made this, just for you</div>
@@ -920,7 +957,7 @@
           <img id="scratch-img" src="" alt="Memory" />
           <canvas id="scratch-canvas" width="290" height="290"></canvas>
         </div>
-        <div class="scratch-caption">14/07/2025</div>
+        <div class="scratch-caption">03/05/2025</div>
         <div class="scratch-sub">remember this day — that's where it all started</div>
       </div>
       <button class="next-btn" onclick="nextRoom(2)">Keep walking →</button>
@@ -1006,14 +1043,14 @@
       sender: "Sunshine",
       receiver: "Angel",
       photos: [
-        "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80",
-        "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=500&q=80",
-        "https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=500&q=80",
-        "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=500&q=80",
-        "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?auto=format&fit=crop&w=500&q=80",
-        "https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=500&q=80",
-        "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=500&q=80",
-        "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=500&q=80"
+        "p1.jpeg",
+        "p2.jpeg",
+        "p3.jpeg",
+        "p4.jpeg",
+        "p5.jpeg",
+        "p6.jpeg",
+        "p7.jpeg",
+        "p8.jpeg"
       ],
       letterParagraphs: [
         "Hey love ❤️",
@@ -1030,6 +1067,8 @@
         "Pick you first. Every time."
       ],
       // Optional: Put an .mp3 URL here if you have a real voice recording
+      // Put a local file like "music.mp3" here, or leave "" for built-in soft piano chords
+      bgMusicUrl: "music.mp3",
       customAudioUrl: ""
     };
 
@@ -1619,6 +1658,7 @@
       if (prog) prog.style.width = '0%';
       if (timeEl) timeEl.textContent = '0:14';
       voiceSec = 0;
+      MusicController.resumeAfterVoice();
     }
 
     function toggleVoiceNote() {
@@ -1632,6 +1672,7 @@
       }
 
       isPlayingVoice = true;
+      MusicController.pauseForVoice();
       btn.textContent = '❚❚';
 
       if (CONFIG.customAudioUrl) {
@@ -1699,6 +1740,134 @@
         document.getElementById('seal-btn').textContent = 'Sealed Forever ✨';
       };
     }
+
+    /* =====================================================================
+       BACKGROUND MUSIC CONTROLLER (MOBILE-SAFE + BUILT-IN PIANO FALLBACK)
+    ===================================================================== */
+    const MusicController = (() => {
+      const btn = document.getElementById('music-toggle');
+      let isPlaying = false;
+      let userMuted = false;
+      let pausedForVoice = false;
+
+      // Option A: Real MP3 audio element
+      let bgAudio = null;
+      if (CONFIG.bgMusicUrl) {
+        bgAudio = new Audio(CONFIG.bgMusicUrl);
+        bgAudio.loop = true;
+        bgAudio.volume = 0.35;
+        bgAudio.preload = 'auto';
+      }
+
+      // Option B: Built-in soft romantic piano arpeggio (Web Audio API)
+      let audioCtx = null;
+      let synthTimer = null;
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [196.00, 246.94, 293.66, 392.00]  // G6
+      ];
+      let step = 0;
+
+      function playSoftNote(freq) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 2.25);
+      }
+
+      function startSynth() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (synthTimer) return;
+
+        const tick = () => {
+          const chord = chords[Math.floor(step / 4) % chords.length];
+          playSoftNote(chord[step % 4]);
+          step++;
+        };
+        tick();
+        synthTimer = setInterval(tick, 680);
+      }
+
+      function stopSynth() {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+
+      function updateUI() {
+        btn.textContent = isPlaying ? '🎵' : '🔇';
+        btn.classList.toggle('playing', isPlaying);
+      }
+
+      function play() {
+        if (isPlaying) return;
+        if (bgAudio) {
+          bgAudio.play().then(() => {
+            isPlaying = true;
+            updateUI();
+          }).catch(() => {});
+        } else {
+          startSynth();
+          isPlaying = true;
+          updateUI();
+        }
+      }
+
+      function pause() {
+        if (!isPlaying) return;
+        if (bgAudio) bgAudio.pause();
+        stopSynth();
+        isPlaying = false;
+        updateUI();
+      }
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isPlaying) {
+          userMuted = true;
+          pause();
+        } else {
+          userMuted = false;
+          play();
+        }
+      });
+
+      // Auto-start on first tap/pull anywhere on mobile or desktop
+      function unlockOnFirstGesture() {
+        if (!userMuted && !isPlaying) play();
+        window.removeEventListener('pointerdown', unlockOnFirstGesture);
+      }
+      window.addEventListener('pointerdown', unlockOnFirstGesture, { passive: true });
+
+      return {
+        pauseForVoice() {
+          if (isPlaying) {
+            pausedForVoice = true;
+            pause();
+          }
+        },
+        resumeAfterVoice() {
+          if (pausedForVoice && !userMuted) {
+            pausedForVoice = false;
+            play();
+          }
+        }
+      };
+    })();
   </script>
 </body>
 </html>
