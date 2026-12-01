@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>OurMoments — Personalised Surprise</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,14 +22,17 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       color: var(--text-dark);
       overflow: hidden;
-      width: 100vw;
+      width: 100%;
       height: 100vh;
+      height: 100dvh;
       background: var(--blush-bg);
     }
 
@@ -37,19 +40,23 @@
     .script { font-family: 'Great Vibes', cursive; }
     .handwriting { font-family: 'Caveat', cursive; }
 
-    /* Screen Container System */
+    /* Screen Container System (Safe Centering + Mobile Scroll) */
     .screen {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.8s ease;
-      padding: 20px;
+      transition: opacity 0.7s ease;
+      padding: 24px 18px;
       overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
     }
 
     .screen.active {
@@ -58,10 +65,19 @@
       z-index: 10;
     }
 
-    /* Next / Continue Hint */
+    /* Safe vertical centering wrapper so tall mobile screens never clip at the top */
+    .screen-inner {
+      margin: auto 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Next / Continue Button */
     .next-btn {
-      margin-top: 24px;
-      padding: 12px 28px;
+      margin-top: 22px;
+      padding: 13px 28px;
       background: linear-gradient(135deg, #f45c84, #d62857);
       color: white;
       border: none;
@@ -71,15 +87,23 @@
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(214, 40, 87, 0.25);
       transition: transform 0.2s, box-shadow 0.2s;
+      touch-action: manipulation;
     }
-    .next-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px rgba(214, 40, 87, 0.35);
+    .next-btn:active {
+      transform: scale(0.97);
+    }
+    @media (hover: hover) {
+      .next-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(214, 40, 87, 0.35);
+      }
     }
 
     /* ================= STAGE 1: CUPID BOW & ARROW ================= */
     #screen-1 {
       background: radial-gradient(circle at center, #ffe4ea 0%, #fff8f9 65%);
+      overflow: hidden;
+      justify-content: center;
     }
     #cupid-canvas {
       position: absolute;
@@ -87,25 +111,35 @@
       width: 100%;
       height: 100%;
       cursor: grab;
+      touch-action: none;
     }
     #cupid-canvas:active { cursor: grabbing; }
     .s1-top-text {
       position: absolute;
-      top: 14%;
+      top: 9%;
+      left: 16px;
+      right: 16px;
+      text-align: center;
       font-family: 'Playfair Display', serif;
-      font-size: 1.35rem;
+      font-size: clamp(1.05rem, 4vw, 1.35rem);
       color: #5c3a44;
       pointer-events: none;
       transition: opacity 0.5s;
+      z-index: 2;
     }
     .s1-bottom-text {
       position: absolute;
-      bottom: 12%;
+      bottom: 7%;
+      left: 16px;
+      right: 16px;
+      text-align: center;
       font-size: 0.75rem;
-      letter-spacing: 0.25em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       color: #9e7b85;
       pointer-events: none;
+      transition: opacity 0.5s;
+      z-index: 2;
     }
     #s1-reveal {
       text-align: center;
@@ -114,6 +148,7 @@
       transition: all 0.8s ease;
       pointer-events: none;
       z-index: 5;
+      padding: 0 16px;
     }
     #s1-reveal.show {
       opacity: 1;
@@ -122,7 +157,7 @@
     }
     #s1-reveal h1 {
       font-family: 'Playfair Display', serif;
-      font-size: 2.6rem;
+      font-size: clamp(1.9rem, 7vw, 2.7rem);
       color: #b8294c;
       margin-bottom: 8px;
     }
@@ -136,7 +171,7 @@
     /* ================= STAGE 2: MAGENTA I LOVE YOU ================= */
     #screen-2 {
       background: radial-gradient(circle at center, #e62e6b 0%, #990f3d 100%);
-      background-image: 
+      background-image:
         linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px),
         radial-gradient(circle at center, #e62e6b 0%, #8f0d38 100%);
@@ -147,19 +182,19 @@
     .s2-sub-top {
       font-family: 'Playfair Display', serif;
       font-style: italic;
-      font-size: 1.15rem;
+      font-size: clamp(1rem, 3.5vw, 1.15rem);
       opacity: 0.9;
       margin-bottom: 10px;
     }
     .s2-title {
       font-family: 'Great Vibes', cursive;
-      font-size: clamp(4.5rem, 10vw, 7rem);
+      font-size: clamp(4rem, 15vw, 7rem);
       line-height: 1.05;
       text-shadow: 0 0 35px rgba(255, 180, 200, 0.85);
       margin: 10px 0;
     }
     .s2-underline {
-      width: 260px;
+      width: min(260px, 65vw);
       height: 3px;
       background: linear-gradient(90deg, transparent, #ffd166, transparent);
       margin: 12px auto 20px;
@@ -168,16 +203,19 @@
     .s2-sub-bottom {
       font-family: 'Playfair Display', serif;
       font-style: italic;
-      font-size: 1.2rem;
+      font-size: clamp(1rem, 3.8vw, 1.2rem);
       opacity: 0.95;
+      max-width: 340px;
     }
 
     /* ================= STAGE 3: HEART BLOSSOM TREE ================= */
     #screen-3 {
       background: radial-gradient(circle at 60% 55%, #fff5eb 0%, #fde6d8 100%);
       flex-direction: row;
-      justify-content: space-between;
+      justify-content: flex-start;
+      align-items: center;
       padding: 0 8%;
+      overflow: hidden;
     }
     .s3-text-box {
       max-width: 380px;
@@ -186,22 +224,25 @@
     }
     .s3-text-box .small {
       font-family: 'Playfair Display', serif;
-      font-size: 1.2rem;
+      font-size: clamp(1rem, 3.5vw, 1.2rem);
       color: #6e4e44;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      min-height: 1.5em;
     }
     .s3-text-box .big {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 700;
-      font-size: 2.6rem;
+      font-size: clamp(1.9rem, 7vw, 2.6rem);
       color: #8c2f39;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      min-height: 1.25em;
     }
     .s3-text-box .quote {
       font-family: 'Playfair Display', serif;
       font-style: italic;
       color: #7d5a50;
-      font-size: 1.05rem;
+      font-size: clamp(0.95rem, 3.5vw, 1.05rem);
+      min-height: 1.4em;
     }
     #tree-canvas {
       position: absolute;
@@ -220,11 +261,15 @@
       cursor: pointer;
       transition: transform 0.3s;
       z-index: 5;
+      padding: 20px;
     }
-    .gift-wrapper:hover { transform: scale(1.06); }
+    .gift-wrapper:active { transform: scale(0.96); }
+    @media (hover: hover) {
+      .gift-wrapper:hover { transform: scale(1.06); }
+    }
     .gift-svg {
-      width: 130px;
-      height: 130px;
+      width: min(130px, 34vw);
+      height: min(130px, 34vw);
       animation: bounceGift 2s infinite ease-in-out;
     }
     @keyframes bounceGift {
@@ -233,7 +278,7 @@
     }
     .gift-label {
       font-family: 'Caveat', cursive;
-      font-size: 2rem;
+      font-size: clamp(1.7rem, 6vw, 2.1rem);
       color: #5c3a44;
       margin-top: 8px;
     }
@@ -253,7 +298,7 @@
     }
     .rose-item {
       position: absolute;
-      font-size: 3.2rem;
+      font-size: clamp(2.1rem, 7vw, 3.2rem);
       animation: popRose 2.2s forwards cubic-bezier(0.16, 1, 0.3, 1);
     }
     @keyframes popRose {
@@ -271,19 +316,23 @@
       width: 100%;
       max-width: 900px;
       text-align: center;
+      padding: 12px 4px 28px;
       animation: fadeIn 1s ease forwards;
     }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .couple-header h2 {
       font-family: 'Great Vibes', cursive;
-      font-size: 3.4rem;
+      font-size: clamp(2.5rem, 9vw, 3.4rem);
       color: #9e2a47;
     }
     .couple-header p {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: #7a5c66;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .polaroid-grid {
       display: grid;
@@ -294,15 +343,17 @@
     }
     .polaroid {
       background: white;
-      padding: 10px 10px 26px;
+      padding: 8px 8px 22px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.1);
       border-radius: 4px;
       transform: rotate(var(--rot));
       transition: transform 0.3s, z-index 0.1s;
     }
-    .polaroid:hover {
-      transform: scale(1.12) rotate(0deg);
-      z-index: 20;
+    @media (hover: hover) {
+      .polaroid:hover {
+        transform: scale(1.1) rotate(0deg);
+        z-index: 20;
+      }
     }
     .polaroid img {
       width: 100%;
@@ -320,18 +371,19 @@
     }
     .mansion-title {
       font-family: 'Playfair Display', serif;
-      font-size: 2rem;
+      font-size: clamp(1.55rem, 6vw, 2.1rem);
       margin-bottom: 6px;
     }
     .mansion-title span { color: #ff7597; }
     .mansion-sub {
       font-size: 0.85rem;
       color: #d4a5b5;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .door-frame {
-      width: 230px;
-      height: 340px;
+      width: min(230px, 62vw);
+      height: min(330px, 46dvh);
+      min-height: 250px;
       background: linear-gradient(180deg, #ffda85 0%, #f59e0b 100%);
       border-radius: 120px 120px 8px 8px;
       padding: 10px 10px 0;
@@ -350,7 +402,7 @@
       align-items: center;
       justify-content: center;
       color: #5c3310;
-      padding: 20px;
+      padding: 16px;
     }
     .door-panel {
       position: absolute;
@@ -379,12 +431,12 @@
       margin-bottom: 30px;
     }
     .door-knob {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       border: 3px solid #f6c453;
       position: absolute;
-      right: 18px;
+      right: 16px;
       top: 52%;
     }
 
@@ -392,14 +444,16 @@
     #screen-6 {
       background: linear-gradient(180deg, #fff5f7 0%, #ffe6ec 100%);
       justify-content: flex-start;
-      padding-top: 36px;
+      padding-top: 28px;
+      padding-bottom: 24px;
     }
     .room-header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      padding: 0 8px;
     }
     .room-badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #c94a6a;
@@ -408,14 +462,15 @@
     }
     .room-heading {
       font-family: 'Playfair Display', serif;
-      font-size: 2.1rem;
+      font-size: clamp(1.6rem, 6vw, 2.1rem);
       color: #2d1b22;
     }
     .room-heading span { color: #e83e6c; }
     .room-desc {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #7a5c66;
       margin-top: 6px;
+      line-height: 1.4;
     }
 
     .room-view {
@@ -431,26 +486,31 @@
     /* Room 1: Scratch Card */
     .scratch-card-box {
       background: white;
-      padding: 16px 16px 22px;
+      padding: 14px 14px 20px;
       border-radius: 16px;
       box-shadow: 0 15px 35px rgba(180, 60, 90, 0.12);
       text-align: center;
+      max-width: 100%;
     }
     .scratch-area {
       position: relative;
-      width: 290px;
-      height: 290px;
+      width: min(290px, 76vw);
+      height: min(290px, 76vw);
       border-radius: 10px;
       overflow: hidden;
+      margin: 0 auto;
     }
     .scratch-area img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
     #scratch-canvas {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
       cursor: crosshair;
       touch-action: none;
     }
@@ -467,23 +527,29 @@
 
     /* Room 2: 3x3 Sliding Puzzle */
     .puzzle-board {
-      width: 300px;
-      height: 300px;
+      width: min(300px, 84vw);
+      height: min(300px, 84vw);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
       gap: 4px;
       background: white;
       padding: 8px;
       border-radius: 14px;
       box-shadow: 0 15px 35px rgba(180, 60, 90, 0.12);
+      touch-action: manipulation;
     }
     .puzzle-tile {
       width: 100%;
       height: 100%;
       border-radius: 6px;
       cursor: pointer;
-      background-size: 284px 284px;
-      transition: transform 0.15s;
+      background-size: 300% 300%;
+      background-repeat: no-repeat;
+      transition: transform 0.12s;
+    }
+    .puzzle-tile:active {
+      transform: scale(0.96);
     }
     .puzzle-tile.empty {
       background: #fdf0f3 !important;
@@ -491,7 +557,7 @@
     }
     .puzzle-stats {
       display: flex;
-      gap: 20px;
+      gap: 16px;
       margin-top: 14px;
       font-size: 0.85rem;
       color: #6e4e58;
@@ -500,8 +566,8 @@
 
     /* Room 3: Sealed Envelope & Voice Note */
     .envelope-box {
-      width: 300px;
-      height: 195px;
+      width: min(300px, 84vw);
+      height: min(195px, 55vw);
       background: linear-gradient(135deg, #d8a47f, #b57b52);
       border-radius: 12px;
       position: relative;
@@ -510,16 +576,19 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 18px 35px rgba(120, 70, 40, 0.22);
-      margin-top: 30px;
+      margin-top: 24px;
       transition: transform 0.3s;
     }
-    .envelope-box:hover { transform: scale(1.04); }
+    .envelope-box:active { transform: scale(0.97); }
+    @media (hover: hover) {
+      .envelope-box:hover { transform: scale(1.04); }
+    }
     .envelope-flap {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 100px;
+      height: 52%;
       background: #c48c64;
       clip-path: polygon(0 0, 50% 100%, 100% 0);
     }
@@ -542,7 +611,7 @@
       background: #fffdf9;
       border: 1px solid #f2dce2;
       border-radius: 16px;
-      padding: 26px 28px;
+      padding: 22px 24px;
       width: 100%;
       box-shadow: 0 15px 40px rgba(180, 60, 90, 0.1);
       text-align: left;
@@ -551,7 +620,7 @@
     .letter-card.open { display: block; }
     .letter-text {
       font-family: 'Caveat', cursive;
-      font-size: 1.45rem;
+      font-size: clamp(1.25rem, 4.5vw, 1.45rem);
       line-height: 1.45;
       color: #3a232b;
     }
@@ -560,16 +629,16 @@
       text-align: right;
       font-weight: 700;
       color: #c9325b;
-      font-size: 1.6rem;
+      font-size: clamp(1.4rem, 5vw, 1.6rem);
     }
 
     /* Custom Voice Note Player */
     .voice-player {
-      margin-top: 18px;
+      margin-top: 16px;
       background: #fff0f4;
       border: 1px solid #ffd1de;
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -588,7 +657,7 @@
       font-size: 1rem;
       flex-shrink: 0;
     }
-    .voice-info { flex: 1; }
+    .voice-info { flex: 1; min-width: 0; }
     .voice-title {
       font-size: 0.8rem;
       font-weight: 700;
@@ -606,7 +675,7 @@
       width: 0%;
       height: 100%;
       background: #e83e6c;
-      transition: width 0.1s linear;
+      transition: width 0.15s linear;
     }
     .voice-time {
       font-size: 0.75rem;
@@ -618,7 +687,7 @@
     .promises-card {
       background: white;
       border-radius: 18px;
-      padding: 24px;
+      padding: 20px;
       width: 100%;
       box-shadow: 0 15px 35px rgba(180, 60, 90, 0.1);
       position: relative;
@@ -629,7 +698,7 @@
       letter-spacing: 0.15em;
       text-transform: uppercase;
       color: #9e7b85;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .promise-item {
       display: flex;
@@ -641,9 +710,9 @@
       margin-bottom: 10px;
       cursor: pointer;
       transition: all 0.2s;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      line-height: 1.35;
     }
-    .promise-item:hover { background: #fff7f9; }
     .promise-item.checked {
       background: #fff0f4;
       border-color: #f48fb1;
@@ -669,30 +738,31 @@
 
     .official-stamp {
       position: absolute;
-      right: 24px;
-      bottom: 70px;
+      right: 18px;
+      bottom: 76px;
       border: 3px solid #d62857;
       color: #d62857;
       padding: 6px 12px;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       letter-spacing: 0.1em;
       border-radius: 6px;
       transform: rotate(-14deg) scale(1.6);
       opacity: 0;
       pointer-events: none;
       transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      background: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.92);
+      text-align: center;
     }
     .official-stamp.stamped {
-      opacity: 0.92;
+      opacity: 0.94;
       transform: rotate(-14deg) scale(1);
     }
 
     /* Progress Dots Footer */
     .progress-footer {
       margin-top: auto;
-      padding: 16px 0;
+      padding: 20px 0 8px;
       text-align: center;
     }
     .dots {
@@ -718,9 +788,36 @@
       color: #9e7b85;
     }
 
+    /* ================= MOBILE BREAKPOINT ================= */
     @media (max-width: 700px) {
-      #screen-3 { flex-direction: column; justify-content: flex-start; padding-top: 40px; }
-      .polaroid-grid { grid-template-columns: repeat(2, 1fr); }
+      #screen-3 {
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        padding: 36px 20px 20px;
+      }
+      .s3-text-box {
+        text-align: center;
+        max-width: 100%;
+      }
+      .s3-text-box .next-btn {
+        margin-top: 14px;
+        padding: 11px 22px;
+        font-size: 0.9rem;
+      }
+      .polaroid-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .polaroid {
+        padding: 6px 6px 18px;
+      }
+      .letter-card {
+        padding: 18px 18px;
+      }
+      .promises-card {
+        padding: 16px;
+      }
     }
   </style>
 </head>
@@ -732,19 +829,21 @@
     <canvas id="cupid-canvas"></canvas>
     <div id="s1-reveal">
       <h1>Still you. Always you.</h1>
-      <p>— <span class="sender-name">Akshit</span></p>
+      <p>— <span class="sender-name">Sunshine</span></p>
       <button class="next-btn" onclick="goToScreen(2)">Continue →</button>
     </div>
-    <div class="s1-bottom-text" id="s1-bottom">PULL &amp; LET GO</div>
+    <div class="s1-bottom-text" id="s1-bottom">PULL BACK &amp; LET GO</div>
   </section>
 
   <!-- ================= STAGE 2: I LOVE YOU ================= -->
   <section id="screen-2" class="screen">
-    <div class="s2-sub-top">this one is for you...</div>
-    <div class="s2-title">I Love<br>You</div>
-    <div class="s2-underline"></div>
-    <div class="s2-sub-bottom">to the best thing that ever happened to me</div>
-    <button class="next-btn" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.4);" onclick="goToScreen(3)">Next →</button>
+    <div class="screen-inner">
+      <div class="s2-sub-top">this one is for you...</div>
+      <div class="s2-title">I Love<br>You</div>
+      <div class="s2-underline"></div>
+      <div class="s2-sub-bottom">to the best thing that ever happened to me</div>
+      <button class="next-btn" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.4);" onclick="goToScreen(3)">Next →</button>
+    </div>
   </section>
 
   <!-- ================= STAGE 3: BLOOMING HEART TREE ================= -->
@@ -753,33 +852,35 @@
       <div class="small" id="t-line1"></div>
       <div class="big" id="t-line2"></div>
       <div class="quote" id="t-line3"></div>
-      <button class="next-btn" id="s3-next" style="opacity:0; transition: opacity 0.6s;" onclick="goToScreen(4)">Open Your Surprise →</button>
+      <button class="next-btn" id="s3-next" style="opacity:0; pointer-events:none; transition: opacity 0.6s;" onclick="goToScreen(4)">Open Your Surprise →</button>
     </div>
     <canvas id="tree-canvas"></canvas>
   </section>
 
   <!-- ================= STAGE 4: GIFT BOX & POLAROID COLLAGE ================= -->
   <section id="screen-4" class="screen">
-    <div class="gift-wrapper" id="gift-box-btn" onclick="openGift()">
-      <svg class="gift-svg" viewBox="0 0 120 120" fill="none">
-        <rect x="20" y="50" width="80" height="55" rx="6" fill="#ffd6e0" stroke="#b8294c" stroke-width="3"/>
-        <rect x="14" y="36" width="92" height="16" rx="5" fill="#ff8fab" stroke="#b8294c" stroke-width="3"/>
-        <rect x="52" y="36" width="16" height="69" fill="#e83e6c" stroke="#b8294c" stroke-width="2.5"/>
-        <path d="M60 36 C40 12, 22 26, 48 36" fill="#ff7597" stroke="#b8294c" stroke-width="3"/>
-        <path d="M60 36 C80 12, 98 26, 72 36" fill="#ff7597" stroke="#b8294c" stroke-width="3"/>
-      </svg>
-      <div class="gift-label">For you, <span class="receiver-name">Riya</span></div>
-      <div class="gift-hint">(tap to open)</div>
-    </div>
-
-    <div id="collage-stage">
-      <div class="couple-header">
-        <h2>From me to you.</h2>
-        <p>This is how much I love you.</p>
+    <div class="screen-inner">
+      <div class="gift-wrapper" id="gift-box-btn" onclick="openGift()">
+        <svg class="gift-svg" viewBox="0 0 120 120" fill="none">
+          <rect x="20" y="50" width="80" height="55" rx="6" fill="#ffd6e0" stroke="#b8294c" stroke-width="3"/>
+          <rect x="14" y="36" width="92" height="16" rx="5" fill="#ff8fab" stroke="#b8294c" stroke-width="3"/>
+          <rect x="52" y="36" width="16" height="69" fill="#e83e6c" stroke="#b8294c" stroke-width="2.5"/>
+          <path d="M60 36 C40 12, 22 26, 48 36" fill="#ff7597" stroke="#b8294c" stroke-width="3"/>
+          <path d="M60 36 C80 12, 98 26, 72 36" fill="#ff7597" stroke="#b8294c" stroke-width="3"/>
+        </svg>
+        <div class="gift-label">For you, <span class="receiver-name">Angel</span></div>
+        <div class="gift-hint">(tap to open)</div>
       </div>
-      <div class="polaroid-grid" id="polaroid-grid"></div>
-      <p class="serif" style="font-size: 1.25rem; color: #7a2e43;">See what <span class="sender-name">Akshit</span> built for you</p>
-      <button class="next-btn" onclick="goToScreen(5)">Enter →</button>
+
+      <div id="collage-stage">
+        <div class="couple-header">
+          <h2>From me to you.</h2>
+          <p>This is how much I love you.</p>
+        </div>
+        <div class="polaroid-grid" id="polaroid-grid"></div>
+        <p class="serif" style="font-size: 1.2rem; color: #7a2e43;">See what <span class="sender-name">Sunshine</span> built for you</p>
+        <button class="next-btn" onclick="goToScreen(5)">Enter →</button>
+      </div>
     </div>
   </section>
 
@@ -787,20 +888,22 @@
 
   <!-- ================= STAGE 5: THE MANSION DOOR ================= -->
   <section id="screen-5" class="screen">
-    <div class="mansion-title"><span class="sender-name">Akshit</span> built you a <span>mansion.</span></div>
-    <div class="mansion-sub">4 rooms. All yours. Tap the door.</div>
+    <div class="screen-inner">
+      <div class="mansion-title"><span class="sender-name">Sunshine</span> built you a <span>mansion.</span></div>
+      <div class="mansion-sub">4 rooms. All yours. Tap the door.</div>
 
-    <div class="door-frame" id="mansion-door" onclick="enterMansion()">
-      <div class="door-interior">
-        <div class="serif" style="font-size: 1.3rem; font-weight: 700;">Come in, <span class="receiver-name">Riya</span>...</div>
-        <div style="font-size: 0.75rem; margin-top: 8px; opacity: 0.8;">Every room holds a piece of us</div>
+      <div class="door-frame" id="mansion-door" onclick="enterMansion()">
+        <div class="door-interior">
+          <div class="serif" style="font-size: 1.2rem; font-weight: 700;">Come in, <span class="receiver-name">Angel</span>...</div>
+          <div style="font-size: 0.75rem; margin-top: 8px; opacity: 0.8;">Every room holds a piece of us</div>
+        </div>
+        <div class="door-panel">
+          <div class="door-plaque">For <span class="receiver-name">Angel</span></div>
+          <div class="door-knob"></div>
+        </div>
       </div>
-      <div class="door-panel">
-        <div class="door-plaque">For <span class="receiver-name">Riya</span></div>
-        <div class="door-knob"></div>
-      </div>
+      <div style="margin-top: 20px; font-size: 0.72rem; letter-spacing: 0.2em; color: #b88a9b;">KNOCK &amp; ENTER</div>
     </div>
-    <div style="margin-top: 20px; font-size: 0.72rem; letter-spacing: 0.2em; color: #b88a9b;">KNOCK &amp; ENTER</div>
   </section>
 
   <!-- ================= STAGE 6: 4 INTERACTIVE ROOMS ================= -->
@@ -810,7 +913,7 @@
       <div class="room-header">
         <div class="room-badge">ROOM 1 • OUR START</div>
         <h2 class="room-heading">Our <span>start</span></h2>
-        <p class="room-desc">Each one is covered. Use your finger or mouse to take it off.</p>
+        <p class="room-desc">Each one is covered. Use your finger or mouse to scratch it off.</p>
       </div>
       <div class="scratch-card-box">
         <div class="scratch-area">
@@ -856,7 +959,7 @@
         <div class="voice-player">
           <button class="play-btn" id="voice-play-btn" onclick="toggleVoiceNote()">▶</button>
           <div class="voice-info">
-            <div class="voice-title">Hear <span class="sender-name">Akshit</span> say it</div>
+            <div class="voice-title">Hear <span class="sender-name">Sunshine</span> say it</div>
             <div class="waveform-bar">
               <div class="waveform-progress" id="voice-progress"></div>
             </div>
@@ -935,60 +1038,92 @@
     document.querySelectorAll('.receiver-name').forEach(el => el.textContent = CONFIG.receiver);
 
     function goToScreen(num) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active');
+        s.scrollTop = 0;
+      });
       document.getElementById('screen-' + num).classList.add('active');
       if (num === 3) startTreeAnimation();
     }
 
     /* =====================================================================
-       STAGE 1: CUPID BOW & ARROW PHYSICS
+       STAGE 1: CUPID BOW & ARROW PHYSICS (MOBILE + LAPTOP POINTER EVENTS)
     ===================================================================== */
     (function initCupid() {
       const canvas = document.getElementById('cupid-canvas');
       const ctx = canvas.getContext('2d');
-      let W, H;
+      let W, H, dpr, isMobile;
+
+      const bow = { x: 0, y: 0, radius: 50 };
+      const heart = { x: 0, y: 0, size: 40, hit: false, scale: 1 };
+      let isDragging = false;
+      let dragPos = { x: 0, y: 0 };
+      let arrow = null;
+      let particles = [];
 
       function resize() {
-        W = canvas.width = window.innerWidth;
-        H = canvas.height = window.innerHeight;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        isMobile = W < 700;
+
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (isMobile) {
+          // Portrait mobile: bow at bottom-center, heart at top-center
+          bow.x = W * 0.5;
+          bow.y = H * 0.72;
+          bow.radius = 44;
+          heart.x = W * 0.5;
+          heart.y = H * 0.28;
+          heart.size = 36;
+        } else {
+          // Desktop/laptop: bow at bottom-left, heart at upper-center
+          bow.x = W * 0.25;
+          bow.y = H * 0.68;
+          bow.radius = 55;
+          heart.x = W * 0.54;
+          heart.y = H * 0.35;
+          heart.size = 42;
+        }
       }
       window.addEventListener('resize', resize);
       resize();
 
-      const bow = { x: W * 0.25, y: H * 0.65, radius: 55 };
-      const heart = { x: W * 0.5, y: H * 0.36, size: 42, hit: false, scale: 1 };
-      let isDragging = false;
-      let dragPos = { x: bow.x, y: bow.y };
-      let arrow = null;
-      let particles = [];
-
-      function getPos(e) {
-        const t = e.touches ? e.touches[0] : e;
-        return { x: t.clientX, y: t.clientY };
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
       }
 
-      canvas.addEventListener('mousedown', e => {
-        if (heart.hit) return;
-        const p = getPos(e);
-        if (Math.hypot(p.x - bow.x, p.y - bow.y) < 120) {
+      canvas.addEventListener('pointerdown', e => {
+        if (heart.hit || arrow) return;
+        const p = getPointerPos(e);
+        // Generous grab area on mobile & desktop
+        const grabRadius = isMobile ? 160 : 140;
+        if (Math.hypot(p.x - bow.x, p.y - bow.y) < grabRadius || (isMobile && p.y > H * 0.52)) {
           isDragging = true;
           dragPos = p;
+          canvas.setPointerCapture(e.pointerId);
         }
       });
 
-      window.addEventListener('mousemove', e => {
+      canvas.addEventListener('pointermove', e => {
         if (!isDragging) return;
-        dragPos = getPos(e);
+        dragPos = getPointerPos(e);
       });
 
-      window.addEventListener('mouseup', () => {
+      function releaseArrow() {
         if (!isDragging) return;
         isDragging = false;
         const dx = bow.x - dragPos.x;
         const dy = bow.y - dragPos.y;
-        const power = Math.min(Math.hypot(dx, dy) * 0.22, 28);
+        const dist = Math.hypot(dx, dy);
+        const power = Math.min(dist * 0.24, isMobile ? 24 : 28);
         const angle = Math.atan2(dy, dx);
-        if (power > 4) {
+
+        if (dist > 18) {
           arrow = {
             x: bow.x,
             y: bow.y,
@@ -997,7 +1132,10 @@
             angle: angle
           };
         }
-      });
+      }
+
+      canvas.addEventListener('pointerup', releaseArrow);
+      canvas.addEventListener('pointercancel', releaseArrow);
 
       function drawHeart(x, y, size, color) {
         ctx.save();
@@ -1009,17 +1147,13 @@
         ctx.bezierCurveTo(size * 0.5, -size * 1.2, size, -size * 0.5, 0, size * 0.3);
         ctx.fillStyle = color;
         ctx.shadowColor = 'rgba(232, 62, 108, 0.45)';
-        ctx.shadowBlur = 25;
+        ctx.shadowBlur = 24;
         ctx.fill();
         ctx.restore();
       }
 
       function loop() {
         ctx.clearRect(0, 0, W, H);
-        bow.x = W * 0.25;
-        bow.y = H * 0.68;
-        heart.x = W * 0.5;
-        heart.y = H * 0.36;
 
         // Draw target heart
         if (!heart.hit) {
@@ -1027,67 +1161,105 @@
           drawHeart(heart.x, heart.y, heart.size, '#ff4d7d');
         }
 
-        // Aim angle
+        // Aim angle & pull distance
         let aimAngle = Math.atan2(heart.y - bow.y, heart.x - bow.x);
         let pullDist = 0;
         if (isDragging) {
-          aimAngle = Math.atan2(bow.y - dragPos.y, bow.x - dragPos.x);
-          pullDist = Math.min(Math.hypot(bow.x - dragPos.x, bow.y - dragPos.y), 60);
+          const dx = bow.x - dragPos.x;
+          const dy = bow.y - dragPos.y;
+          if (Math.hypot(dx, dy) > 8) {
+            aimAngle = Math.atan2(dy, dx);
+            pullDist = Math.min(Math.hypot(dx, dy), 62);
+          }
+
+          // Subtle aim guide dots while pulling
+          if (pullDist > 12) {
+            const previewPower = Math.min(Math.hypot(dx, dy) * 0.24, isMobile ? 24 : 28);
+            let px = bow.x, py = bow.y;
+            let pvx = Math.cos(aimAngle) * previewPower;
+            let pvy = Math.sin(aimAngle) * previewPower;
+            ctx.fillStyle = 'rgba(232, 62, 108, 0.35)';
+            for (let i = 0; i < 8; i++) {
+              px += pvx * 2.2;
+              py += pvy * 2.2;
+              pvy += 0.22 * 2.2;
+              ctx.beginPath();
+              ctx.arc(px, py, 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
         }
 
-        // Draw Bow
-        ctx.save();
-        ctx.translate(bow.x, bow.y);
-        ctx.rotate(aimAngle);
+        // Draw Bow (hide after hit for clean reveal)
+        if (!heart.hit) {
+          ctx.save();
+          ctx.translate(bow.x, bow.y);
+          ctx.rotate(aimAngle);
 
-        // Bowstring
-        ctx.beginPath();
-        ctx.moveTo(0, -bow.radius);
-        ctx.lineTo(-pullDist, 0);
-        ctx.lineTo(0, bow.radius);
-        ctx.strokeStyle = '#8c6d76';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Wooden Bow Arc
-        ctx.beginPath();
-        ctx.arc(-10, 0, bow.radius, -Math.PI * 0.45, Math.PI * 0.45);
-        ctx.strokeStyle = '#6e473b';
-        ctx.lineWidth = 5;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-
-        // Loaded Arrow
-        if (!arrow && !heart.hit) {
+          // Bowstring
           ctx.beginPath();
-          ctx.moveTo(-pullDist, 0);
-          ctx.lineTo(55 - pullDist, 0);
-          ctx.strokeStyle = '#4a2c2a';
-          ctx.lineWidth = 2.5;
+          ctx.moveTo(0, -bow.radius);
+          ctx.lineTo(-pullDist, 0);
+          ctx.lineTo(0, bow.radius);
+          ctx.strokeStyle = '#8c6d76';
+          ctx.lineWidth = 2;
           ctx.stroke();
+
+          // Wooden Bow Arc
+          ctx.beginPath();
+          ctx.arc(-10, 0, bow.radius, -Math.PI * 0.45, Math.PI * 0.45);
+          ctx.strokeStyle = '#6e473b';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Loaded Arrow
+          if (!arrow) {
+            ctx.beginPath();
+            ctx.moveTo(-pullDist, 0);
+            ctx.lineTo(52 - pullDist, 0);
+            ctx.strokeStyle = '#4a2c2a';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            // Arrowhead
+            ctx.beginPath();
+            ctx.moveTo(56 - pullDist, 0);
+            ctx.lineTo(46 - pullDist, -5);
+            ctx.lineTo(46 - pullDist, 5);
+            ctx.closePath();
+            ctx.fillStyle = '#e83e6c';
+            ctx.fill();
+          }
+          ctx.restore();
         }
-        ctx.restore();
 
         // Flying Arrow
         if (arrow) {
           arrow.x += arrow.vx;
           arrow.y += arrow.vy;
-          arrow.vy += 0.25; // slight gravity
+          arrow.vy += 0.22; // gentle gravity
           arrow.angle = Math.atan2(arrow.vy, arrow.vx);
 
           ctx.save();
           ctx.translate(arrow.x, arrow.y);
           ctx.rotate(arrow.angle);
           ctx.beginPath();
-          ctx.moveTo(-30, 0);
-          ctx.lineTo(25, 0);
+          ctx.moveTo(-28, 0);
+          ctx.lineTo(24, 0);
           ctx.strokeStyle = '#4a2c2a';
           ctx.lineWidth = 3;
           ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(28, 0);
+          ctx.lineTo(18, -5);
+          ctx.lineTo(18, 5);
+          ctx.closePath();
+          ctx.fillStyle = '#e83e6c';
+          ctx.fill();
           ctx.restore();
 
-          // Check hit
-          if (!heart.hit && Math.hypot(arrow.x - heart.x, arrow.y - heart.y) < 55) {
+          // Check hit (generous hitbox)
+          if (!heart.hit && Math.hypot(arrow.x - heart.x, arrow.y - heart.y) < 58) {
             heart.hit = true;
             arrow = null;
             for (let i = 0; i < 36; i++) {
@@ -1107,7 +1279,7 @@
             setTimeout(() => {
               document.getElementById('s1-reveal').classList.add('show');
             }, 350);
-          } else if (arrow.x > W || arrow.y > H || arrow.x < 0) {
+          } else if (arrow.x > W + 60 || arrow.y > H + 60 || arrow.x < -60 || arrow.y < -120) {
             arrow = null;
           }
         }
@@ -1133,40 +1305,60 @@
     })();
 
     /* =====================================================================
-       STAGE 3: GROWING BLOSSOM HEART TREE
+       STAGE 3: GROWING BLOSSOM HEART TREE (RESPONSIVE SCALING)
     ===================================================================== */
+    let treeAnimId = null;
+
     function startTreeAnimation() {
+      if (treeAnimId) cancelAnimationFrame(treeAnimId);
+
       const canvas = document.getElementById('tree-canvas');
       const ctx = canvas.getContext('2d');
-      const W = canvas.width = window.innerWidth;
-      const H = canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const isMobile = W < 700;
 
-      const rootX = W > 700 ? W * 0.65 : W * 0.5;
-      const rootY = H * 0.92;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const rootX = isMobile ? W * 0.5 : W * 0.67;
+      const rootY = H * 0.94;
+      const trunkH = isMobile ? Math.min(H * 0.24, 175) : Math.min(H * 0.34, 230);
+      const canopyScale = isMobile
+        ? Math.min(W / 40, H / 72, 8.2)
+        : Math.min(W / 92, H / 56, 11.5);
+      const canopyY = rootY - trunkH - canopyScale * 3.5;
+
       let progress = 0;
       const blossoms = [];
       const colors = ['#ff4d7d', '#ff85a1', '#ffb3c6', '#ffd166', '#f72585', '#ff758f'];
 
-      // Generate heart-shaped canopy points
-      for (let i = 0; i < 420; i++) {
+      for (let i = 0; i < 400; i++) {
         const t = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random());
         const hx = 16 * Math.pow(Math.sin(t), 3);
         const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
         blossoms.push({
-          x: rootX + hx * 11 * r,
-          y: rootY - 260 + hy * 11 * r,
-          size: 4 + Math.random() * 6,
+          x: rootX + hx * canopyScale * r,
+          y: canopyY + hy * canopyScale * r,
+          size: (isMobile ? 3.2 : 4) + Math.random() * (isMobile ? 4.5 : 5.5),
           color: colors[Math.floor(Math.random() * colors.length)],
           delay: Math.random() * 0.6
         });
       }
 
       // Typewriter text
+      const nextBtn = document.getElementById('s3-next');
+      nextBtn.style.opacity = '0';
+      nextBtn.style.pointerEvents = 'none';
+
       typeWriter('t-line1', 'made for you, by hand', 45, () => {
         typeWriter('t-line2', 'I love you', 70, () => {
           typeWriter('t-line3', 'and every ordinary day with you', 40, () => {
-            document.getElementById('s3-next').style.opacity = '1';
+            nextBtn.style.opacity = '1';
+            nextBtn.style.pointerEvents = 'auto';
           });
         });
       });
@@ -1184,23 +1376,25 @@
         ctx.clearRect(0, 0, W, H);
         progress = Math.min(progress + 0.012, 1);
 
-        // Trunk & Branches
+        // Trunk
         ctx.strokeStyle = '#5c3a2e';
         ctx.lineCap = 'round';
-        ctx.lineWidth = 14;
+        ctx.lineWidth = isMobile ? 10 : 14;
         ctx.beginPath();
         ctx.moveTo(rootX, rootY);
-        ctx.lineTo(rootX, rootY - 220 * Math.min(progress * 2, 1));
+        ctx.lineTo(rootX, rootY - trunkH * Math.min(progress * 2, 1));
         ctx.stroke();
 
+        // Branches
         if (progress > 0.35) {
           const bProg = Math.min((progress - 0.35) * 2, 1);
-          ctx.lineWidth = 7;
+          const span = canopyScale * 7.5;
+          ctx.lineWidth = isMobile ? 5.5 : 7;
           ctx.beginPath();
-          ctx.moveTo(rootX, rootY - 160);
-          ctx.lineTo(rootX - 85 * bProg, rootY - 250 * bProg);
-          ctx.moveTo(rootX, rootY - 175);
-          ctx.lineTo(rootX + 90 * bProg, rootY - 260 * bProg);
+          ctx.moveTo(rootX, rootY - trunkH * 0.72);
+          ctx.lineTo(rootX - span * bProg, rootY - trunkH - span * 0.35 * bProg);
+          ctx.moveTo(rootX, rootY - trunkH * 0.78);
+          ctx.lineTo(rootX + span * bProg, rootY - trunkH - span * 0.4 * bProg);
           ctx.stroke();
         }
 
@@ -1215,7 +1409,9 @@
           });
         }
 
-        if (progress < 1) requestAnimationFrame(animateTree);
+        if (progress < 1) {
+          treeAnimId = requestAnimationFrame(animateTree);
+        }
       }
       animateTree();
     }
@@ -1241,42 +1437,48 @@
       const overlay = document.getElementById('rose-overlay');
       const roses = ['🌹', '🌷', '🌸', '🌺', '💐'];
 
-      for (let i = 0; i < 65; i++) {
+      for (let i = 0; i < 60; i++) {
         const span = document.createElement('span');
         span.className = 'rose-item';
         span.textContent = roses[i % roses.length];
-        span.style.left = Math.random() * 94 + 'vw';
-        span.style.top = Math.random() * 90 + 'vh';
+        span.style.left = Math.random() * 90 + 'vw';
+        span.style.top = Math.random() * 88 + 'vh';
         span.style.animationDelay = (Math.random() * 0.6) + 's';
         overlay.appendChild(span);
       }
 
-      // Build Polaroids
       const grid = document.getElementById('polaroid-grid');
-      const rotations = ['-4deg', '3deg', '-2deg', '5deg', '4deg', '-3deg', '2deg', '-5deg'];
+      const rotations = ['-4deg', '3deg', '-2deg', '4deg', '3deg', '-3deg', '2deg', '-4deg'];
       grid.innerHTML = CONFIG.photos.map((url, idx) => `
         <div class="polaroid" style="--rot: ${rotations[idx % rotations.length]}">
-          <img src="${url}" alt="Memory ${idx + 1}" />
+          <img src="${url}" alt="Memory ${idx + 1}" loading="lazy" />
         </div>
       `).join('');
 
       setTimeout(() => {
         overlay.innerHTML = '';
         document.getElementById('collage-stage').style.display = 'flex';
+        document.getElementById('screen-4').scrollTop = 0;
       }, 2100);
     }
 
     /* =====================================================================
        STAGE 5: MANSION DOOR
     ===================================================================== */
+    let roomsInitialized = false;
+
     function enterMansion() {
       const door = document.getElementById('mansion-door');
+      if (door.classList.contains('open')) return;
       door.classList.add('open');
       setTimeout(() => {
         goToScreen(6);
-        initRoom1Scratch();
-        initRoom2Puzzle();
-        initRoom4Promises();
+        if (!roomsInitialized) {
+          roomsInitialized = true;
+          initRoom1Scratch();
+          initRoom2Puzzle();
+          initRoom4Promises();
+        }
       }, 1150);
     }
 
@@ -1284,21 +1486,22 @@
        STAGE 6: 4 ROOMS LOGIC
     ===================================================================== */
     function nextRoom(roomNum) {
+      stopVoiceNote();
       document.querySelectorAll('.room-view').forEach(r => r.classList.remove('active'));
       document.getElementById('room-' + roomNum).classList.add('active');
+      document.getElementById('screen-6').scrollTop = 0;
 
       document.querySelectorAll('.dot').forEach((d, idx) => {
         d.classList.toggle('active', idx + 1 === roomNum);
       });
     }
 
-    /* --- ROOM 1: SCRATCH CARD --- */
+    /* --- ROOM 1: SCRATCH CARD (POINTER EVENTS + RESPONSIVE COORDS) --- */
     function initRoom1Scratch() {
       document.getElementById('scratch-img').src = CONFIG.photos[0];
       const canvas = document.getElementById('scratch-canvas');
       const ctx = canvas.getContext('2d');
 
-      // Gold metallic foil fill
       const grad = ctx.createLinearGradient(0, 0, 290, 290);
       grad.addColorStop(0, '#d4af37');
       grad.addColorStop(0.5, '#f3e5ab');
@@ -1312,12 +1515,13 @@
       ctx.fillText('Scratch to reveal ✨', 145, 150);
 
       let scratching = false;
-      function scratch(e) {
-        if (!scratching) return;
+
+      function scratchAt(e) {
         const rect = canvas.getBoundingClientRect();
-        const t = e.touches ? e.touches[0] : e;
-        const x = t.clientX - rect.left;
-        const y = t.clientY - rect.top;
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = (e.clientX - rect.left) * scaleX;
+        const y = (e.clientY - rect.top) * scaleY;
 
         ctx.globalCompositeOperation = 'destination-out';
         ctx.beginPath();
@@ -1325,19 +1529,22 @@
         ctx.fill();
       }
 
-      canvas.addEventListener('mousedown', () => scratching = true);
-      window.addEventListener('mouseup', () => scratching = false);
-      canvas.addEventListener('mousemove', scratch);
-      canvas.addEventListener('touchstart', () => scratching = true);
-      canvas.addEventListener('touchend', () => scratching = false);
-      canvas.addEventListener('touchmove', scratch);
+      canvas.addEventListener('pointerdown', e => {
+        scratching = true;
+        canvas.setPointerCapture(e.pointerId);
+        scratchAt(e);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (scratching) scratchAt(e);
+      });
+      canvas.addEventListener('pointerup', () => scratching = false);
+      canvas.addEventListener('pointercancel', () => scratching = false);
     }
 
-    /* --- ROOM 2: 3x3 SLIDING PUZZLE --- */
+    /* --- ROOM 2: 3x3 SLIDING PUZZLE (PERCENTAGE-BASED RESPONSIVE TILES) --- */
     function initRoom2Puzzle() {
       const board = document.getElementById('puzzle-board');
       const imgUrl = CONFIG.photos[2];
-      // Nearly solved solvable state for pleasant UX
       let tiles = [0, 1, 2, 3, 4, 5, 6, 8, 7];
       let moves = 0;
 
@@ -1350,7 +1557,7 @@
             const col = tileVal % 3;
             const row = Math.floor(tileVal / 3);
             div.style.backgroundImage = `url(${imgUrl})`;
-            div.style.backgroundPosition = `-${col * 94}px -${row * 94}px`;
+            div.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
             div.onclick = () => moveTile(idx);
           }
           board.appendChild(div);
@@ -1393,7 +1600,26 @@
     let isPlayingVoice = false;
     let voiceTimer = null;
     let voiceSec = 0;
+    let customAudio = null;
     const totalVoiceSec = 14;
+
+    function stopVoiceNote() {
+      if (!isPlayingVoice) return;
+      isPlayingVoice = false;
+      clearInterval(voiceTimer);
+      if (customAudio) {
+        customAudio.pause();
+        customAudio.currentTime = 0;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const btn = document.getElementById('voice-play-btn');
+      const prog = document.getElementById('voice-progress');
+      const timeEl = document.getElementById('voice-time');
+      if (btn) btn.textContent = '▶';
+      if (prog) prog.style.width = '0%';
+      if (timeEl) timeEl.textContent = '0:14';
+      voiceSec = 0;
+    }
 
     function toggleVoiceNote() {
       const btn = document.getElementById('voice-play-btn');
@@ -1401,18 +1627,28 @@
       const timeEl = document.getElementById('voice-time');
 
       if (isPlayingVoice) {
-        isPlayingVoice = false;
-        btn.textContent = '▶';
-        clearInterval(voiceTimer);
-        window.speechSynthesis && window.speechSynthesis.cancel();
+        stopVoiceNote();
         return;
       }
 
       isPlayingVoice = true;
       btn.textContent = '❚❚';
 
-      // Optional gentle voice synthesis fallback if no custom MP3 URL is provided
-      if (!CONFIG.customAudioUrl && 'speechSynthesis' in window) {
+      if (CONFIG.customAudioUrl) {
+        if (!customAudio) customAudio = new Audio(CONFIG.customAudioUrl);
+        customAudio.play();
+        customAudio.onended = stopVoiceNote;
+        voiceTimer = setInterval(() => {
+          if (!customAudio.duration) return;
+          const pct = (customAudio.currentTime / customAudio.duration) * 100;
+          prog.style.width = pct + '%';
+          const rem = Math.max(Math.ceil(customAudio.duration - customAudio.currentTime), 0);
+          timeEl.textContent = `0:${rem < 10 ? '0' + rem : rem}`;
+        }, 200);
+        return;
+      }
+
+      if ('speechSynthesis' in window) {
         const utter = new SpeechSynthesisUtterance(CONFIG.letterParagraphs.join(' '));
         utter.rate = 0.92;
         window.speechSynthesis.speak(utter);
@@ -1426,12 +1662,7 @@
         timeEl.textContent = `0:${rem < 10 ? '0' + rem : rem}`;
 
         if (voiceSec >= totalVoiceSec) {
-          clearInterval(voiceTimer);
-          isPlayingVoice = false;
-          voiceSec = 0;
-          btn.textContent = '▶';
-          prog.style.width = '0%';
-          timeEl.textContent = '0:14';
+          stopVoiceNote();
         }
       }, 1000);
     }
